@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src *">
+  <title>SharkProxy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="glow glow-c"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">&#129416;</span>
+      <span class="brand-name">Shark<span class="accent">Proxy</span></span>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="clients">Clients</button>
+      <button class="tab" data-tab="builder">Builder</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <div class="conn-pill" id="connPill" data-state="off">
+      <span class="dot"></span><span id="connText">Not configured</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================== CLIENTS ============================== -->
+    <section class="page active" id="page-clients">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Total clients</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Online</div>
+          <div class="stat-value green" id="statOnline">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Offline</div>
+          <div class="stat-value muted" id="statOffline">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Proxies running</div>
+          <div class="stat-value cyan" id="statProxies">0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Clients</h2>
+            <span class="sub" id="clientsSub">Health older than 2 minutes = Offline</span>
+          </div>
+          <div class="panel-actions">
+            <span class="sub" id="lastRefresh"></span>
+            <button class="btn ghost" id="btnRefresh">&#8635; Refresh</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table" id="clientsTable">
+            <thead>
+              <tr>
+                <th>Hostname</th>
+                <th>User</th>
+                <th>IP</th>
+                <th>OS</th>
+                <th>Last health</th>
+                <th>Status</th>
+                <th>Proxy</th>
+                <th class="right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clientsBody">
+              <tr><td colspan="8" class="empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== BUILDER ============================== -->
+    <section class="page" id="page-builder">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Compiler</h2></div>
+          <div class="row">
+            <div class="field-grow">
+              <label>gcc (MinGW-w64)</label>
+              <div class="ro-box" id="compilerPath">detecting...</div>
+            </div>
+            <button class="btn ghost mt-label" id="btnDetect">&#8635; Detect</button>
+          </div>
+          <div class="sub" id="compilerVersion"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Output</h2></div>
+          <div class="row">
+            <div class="field-grow">
+              <label>client.exe path</label>
+              <input class="input" id="outPath" placeholder="C:\...\Desktop\SharkProxyClient.exe" readonly>
+            </div>
+            <button class="btn ghost mt-label" id="btnPick">Browse...</button>
+          </div>
+          <div class="sub">The exe embeds the Supabase URL + key from Settings.</div>
+        </div>
+      </div>
+
+      <div class="panel build-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Build</h2>
+            <span class="sub">Silent run (no console), OneDrive-branded prompt, statically linked</span>
+          </div>
+          <div class="panel-actions">
+            <button class="btn ghost" id="btnOpenFolder" disabled>Open folder</button>
+            <button class="btn primary big" id="btnBuild">&#9889; Build client.exe</button>
+          </div>
+        </div>
+        <pre class="log" id="buildLog">Ready.</pre>
+      </div>
+    </section>
+
+    <!-- ============================== SETTINGS ============================== -->
+    <section class="page" id="page-settings">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Supabase</h2></div>
+          <div class="field">
+            <label>Project URL</label>
+            <input class="input" id="setUrl" placeholder="https://xxxx.supabase.co" spellcheck="false">
+          </div>
+          <div class="field">
+            <label>Anon (or service) key</label>
+            <input class="input" id="setKey" placeholder="eyJhbGciOi..." spellcheck="false">
+            <div class="sub mt6" id="keyRole"></div>
+          </div>
+          <div class="row end">
+            <button class="btn ghost" id="btnTest">Test connection</button>
+            <button class="btn primary" id="btnSaveSettings">Save</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Proxy defaults</h2></div>
+          <div class="field">
+            <label>Port</label>
+            <input class="input" id="setPort" type="number" min="1" max="65535" placeholder="8888">
+          </div>
+          <div class="field">
+            <label>Username</label>
+            <input class="input" id="setUser" placeholder="shark" spellcheck="false">
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="row">
+              <input class="input" id="setPass" placeholder="proxy password" spellcheck="false">
+              <button class="btn ghost" id="btnGenPass">Generate</button>
+            </div>
+          </div>
+          <div class="sub">Used when you press Start on a client (Foxy Proxy: type HTTP, auth = this user/pass).</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Database schema</h2>
+            <span class="sub">Run this once in the Supabase SQL Editor before using the panel</span>
+          </div>
+          <button class="btn ghost" id="btnCopySchema">Copy SQL</button>
+        </div>
+        <pre class="log schema" id="schemaSql">Loading...</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- start proxy modal -->
+  <div class="modal-backdrop hidden" id="modal">
+    <div class="modal">
+      <h3>Start proxy <span class="sub" id="modalHost"></span></h3>
+      <div class="field">
+        <label>Port</label>
+        <input class="input" id="mPort" type="number" min="1" max="65535">
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input class="input" id="mUser" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input class="input" id="mPass" spellcheck="false">
+      </div>
+      <div class="row end">
+        <button class="btn ghost" id="mCancel">Cancel</button>
+        <button class="btn primary" id="mStart">Send start command</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

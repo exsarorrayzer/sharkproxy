@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+client/config.h
+client/onedrive_gen.rc
+client/*.o
+client/*.exe
+client/_preview.png
+*.log
+tools/

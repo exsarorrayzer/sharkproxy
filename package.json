@@ -1,0 +1,68 @@
+{
+  "name": "sharkproxy",
+  "version": "1.0.0",
+  "description": "SharkProxy by github:exsarorrayzer",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "set SHARK_SMOKE=1&& electron .",
+    "dist": "electron-builder --win"
+  },
+  "author": "SharkProxy",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.sharkproxy.app",
+    "productName": "SharkProxy",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "builder.js",
+      "shark.ico",
+      "renderer/**/*",
+      "supabase/**/*",
+      "client/**/*",
+      "!client/*.o",
+      "!client/*.exe",
+      "!client/config.h",
+      "!client/onedrive_gen.rc",
+      "!**/_preview.png"
+    ],
+    "win": {
+      "icon": "shark.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SharkProxy",
+      "uninstallDisplayName": "SharkProxy"
+    },
+    "portable": {
+      "artifactName": "SharkProxy-${version}-portable.exe"
+    }
+  }
+}
