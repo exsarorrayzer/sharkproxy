@@ -25,7 +25,6 @@ static json_value *node_new(json_type t)
     return v;
 }
 
-/* Parse a quoted string starting at ps->p. Caller frees result. */
 static char *parse_string(json_parser *ps)
 {
     size_t cap, n = 0;
@@ -35,7 +34,6 @@ static char *parse_string(json_parser *ps)
         return NULL;
     ps->p++;
 
-    /* Unescaped output is never longer than the remaining input. */
     cap = strlen(ps->p) + 2;
     out = (char *)malloc(cap);
     if (!out)
@@ -281,7 +279,6 @@ json_value *json_parse(const char *text)
         return NULL;
     skip_ws(&ps);
     if (*ps.p != '\0') {
-        /* Trailing garbage: only tolerate whitespace. */
         json_free(value);
         return NULL;
     }
