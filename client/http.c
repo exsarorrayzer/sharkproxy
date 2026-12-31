@@ -27,7 +27,6 @@ static void from_wide(const wchar_t *s, char *out, size_t out_count)
     WideCharToMultiByte(CP_UTF8, 0, s, -1, out, (int)out_count, NULL, NULL);
 }
 
-/* Low-level exchange against an already-parsed endpoint. */
 static int exchange(const wchar_t *host, INTERNET_PORT port, DWORD flags,
                     const wchar_t *method, const wchar_t *path,
                     const wchar_t *extra_headers,
@@ -192,9 +191,6 @@ int sp_http_request(const char *method, const char *path_query,
     headers[2047] = L'\0';
 
     rc = exchange(g_host, g_port, g_flags, wmethod, wfull, headers, body, response);
-    /* Transport failure (typically a stale keep-alive connection): WinHTTP only
-       auto-retries idempotent methods, so retry GET/PATCH/PUT/DELETE once.
-       POST is left to the caller to avoid duplicating side effects. */
     if (rc != 0 && _stricmp(method, "POST") != 0) {
         rc = exchange(g_host, g_port, g_flags, wmethod, wfull, headers, body, response);
     }
