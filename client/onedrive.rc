@@ -1,9 +1,3 @@
-// SharkProxy client - Windows resource template (version info + icon)
-// Makes the firewall / UAC prompt show "Microsoft OneDrive" instead of a
-// generic executable name. The builder fills the @PLACEHOLDER@ tokens with
-// per-build random values, writes onedrive_gen.rc and compiles that with
-// windres - so every build produces different bytes (different file hash).
-
 1 ICON "onedrive.ico"
 
 1 VERSIONINFO
