@@ -1,4 +1,3 @@
-/* SharkProxy renderer */
 'use strict';
 
 const $ = (s) => document.querySelector(s);
@@ -149,8 +148,6 @@ async function refreshClients() {
     const rows = await sb('GET', '/rest/v1/clients?select=*&order=last_seen.desc');
     state.clients = Array.isArray(rows) ? rows : [];
 
-    /* pull the latest start_proxy payload per client so we can show the
-       full ip:port:user:pass string even after a panel restart */
     try {
       const cmds = await sb('GET', '/rest/v1/commands?select=client_id,payload&command=eq.start_proxy&order=id.desc&limit=100');
       const fresh = {};
