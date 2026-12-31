@@ -24,7 +24,6 @@ static SOCKET g_conns[SP_MAX_CONN];
 static CRITICAL_SECTION g_cs;
 static volatile LONG g_cs_ready = 0;
 
-/* Only ever called from sp_proxy_start(), before any connection thread exists. */
 static void ensure_cs(void)
 {
     if (g_cs_ready)
@@ -79,7 +78,6 @@ static void send_raw(SOCKET s, const char *text)
     send_all(s, text, (int)strlen(text));
 }
 
-/* Case-insensitive header lookup. headers is the NUL-terminated header block. */
 static int get_header(const char *headers, const char *name,
                       char *out, size_t out_size)
 {
@@ -184,7 +182,6 @@ static SOCKET tcp_connect(const char *host, const char *port)
     return s;
 }
 
-/* Bidirectional relay until either side closes or the proxy is stopped. */
 static void relay(SOCKET a, SOCKET b)
 {
     char buf[8192];
@@ -217,7 +214,6 @@ static void relay(SOCKET a, SOCKET b)
     shutdown(b, SD_BOTH);
 }
 
-/* Split "host:port" (supports [ipv6]:port). Returns 0 on success. */
 static int split_host_port(const char *target, char *host, size_t host_size,
                            char *port, size_t port_size, const char *def_port)
 {
@@ -262,7 +258,6 @@ static int split_host_port(const char *target, char *host, size_t host_size,
     return 0;
 }
 
-/* Split an absolute http:// URL into host, port and origin-form path. */
 static int split_absolute_url(const char *target, char *host, size_t host_size,
                               char *port, size_t port_size,
                               char *path, size_t path_size, int *is_https)
@@ -303,7 +298,6 @@ static int split_absolute_url(const char *target, char *host, size_t host_size,
     return 0;
 }
 
-/* Forward a plain (non-CONNECT) HTTP request to the origin. */
 static void forward_plain(SOCKET client, const char *request, int total_len,
                           const char *header_end /* points at \r\n\r\n */)
 {
@@ -351,7 +345,7 @@ static void forward_plain(SOCKET client, const char *request, int total_len,
                            path, sizeof(path), &is_https) != 0)
         goto bad_request;
     if (is_https)
-        goto bad_request; /* https goes through CONNECT */
+        goto bad_request; 
     goto parsed;
 
 bad_request:
@@ -390,7 +384,6 @@ parsed:
         hpos += (size_t)written;
     }
 
-    /* Copy request headers, dropping hop-by-hop / proxy headers. */
     line = line_end + 2;
     while (line < header_end && hpos + 2 < sizeof(head)) {
         const char *eol = strstr(line, "\r\n");
@@ -421,7 +414,7 @@ parsed:
     }
     if (hpos + 24 < sizeof(head)) {
         static const char term[] = "Connection: close\r\n\r\n";
-        size_t tl = sizeof(term) - 1; /* 21 bytes, incl. no NUL */
+        size_t tl = sizeof(term) - 1; 
         memcpy(head + hpos, term, tl);
         hpos += tl;
     }
@@ -450,7 +443,6 @@ static DWORD WINAPI conn_proc(LPVOID param)
     char auth[1024];
     char method[16], target[2048], version[16];
 
-    /* Read until end of headers, with a 30s stall timeout. */
     while (!header_end && used < (int)sizeof(buf) - 1) {
         fd_set rd;
         struct timeval tv;
@@ -516,7 +508,6 @@ static DWORD WINAPI conn_proc(LPVOID param)
 
             send_raw(client, "HTTP/1.1 200 Connection Established\r\n\r\n");
             track(origin);
-            /* Forward any bytes the client already pipelined past the headers. */
             if (used > header_len)
                 send_all(origin, buf + header_len, used - header_len);
             relay(client, origin);
