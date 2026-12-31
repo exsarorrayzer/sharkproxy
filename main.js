@@ -19,8 +19,6 @@ function configPath() {
   return path.join(app.getPath('userData'), 'sharkproxy.json');
 }
 
-/* Packaged app: sources live inside app.asar, which gcc cannot use.
-   Stage a writable copy into userData and point the builder at it. */
 function stageClientSources() {
   if (!app.isPackaged) return;
   try {
