@@ -20,8 +20,8 @@
 #define SHARK_BUILD_ID "dev"
 #endif
 
-#define HEARTBEAT_MS (60 * 1000)   /* health post every 60 s (panel: >2 min = offline) */
-#define POLL_MS      (10 * 1000)       /* command poll every 10 seconds */
+#define HEARTBEAT_MS (60 * 1000)   /* CHANGE ON YOUR OWN health post every 60 s (panel: >2 min = offline) */
+#define POLL_MS      (10 * 1000)       /*CHANGE ON YOUR OWN command poll every 10 seconds */
 
 static char g_id[128] = "";
 static char g_hostname[256] = "";
@@ -31,7 +31,6 @@ static char g_ip[64] = "0.0.0.0";
 static volatile LONG g_quit = 0;
 static int g_beat_count = 0;
 
-/* ------------------------------------------------------------------ logging */
 
 static void sp_log(const char *fmt, ...)
 {
@@ -53,7 +52,6 @@ static void sp_log(const char *fmt, ...)
     puts(line);
     fflush(stdout);
 
-    /* Windowed build has no console: keep a file log for field debugging. */
     {
         char tmp[MAX_PATH];
         char path[MAX_PATH + 64];
@@ -79,7 +77,6 @@ static void iso_now(char *out, size_t cap)
              (unsigned)st.wMilliseconds);
 }
 
-/* ---------------------------------------------------------------- identity */
 
 static void make_id(void)
 {
@@ -101,7 +98,6 @@ static void make_id(void)
         RegCloseKey(key);
     }
 
-    /* Fallback: random GUID. */
     {
         GUID guid;
         if (SUCCEEDED(CoCreateGuid(&guid))) {
@@ -191,7 +187,6 @@ static void fetch_public_ip(void)
 {
     char ip[64] = "";
     if (sp_http_get_url("https://api.ipify.org", ip, sizeof(ip)) == 0) {
-        /* ipify returns the bare address; validate loosely. */
         if (strchr(ip, '.') && strlen(ip) < 46 && !strchr(ip, '<')) {
             snprintf(g_ip, sizeof(g_ip), "%s", ip);
             return;
@@ -200,7 +195,6 @@ static void fetch_public_ip(void)
     make_local_ip();
 }
 
-/* -------------------------------------------------------- supabase helpers */
 
 static int patch_clients(const char *fields_json)
 {
@@ -283,7 +277,6 @@ static void set_proxy_state(int running, int port)
     patch_clients(fields);
 }
 
-/* ---------------------------------------------------------------- commands */
 
 static void ack_command(double id, const char *status)
 {
@@ -391,7 +384,6 @@ static void poll_commands(void)
     json_free(arr);
 }
 
-/* ------------------------------------------------------------------- main */
 
 static BOOL WINAPI on_ctrl(DWORD type)
 {
