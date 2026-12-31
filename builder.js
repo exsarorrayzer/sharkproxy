@@ -1,8 +1,3 @@
-/*
- * SharkProxy builder
- * Generates client/config.h from the saved Supabase settings and compiles
- * the client sources into a single standalone .exe with gcc (MinGW-w64).
- */
 'use strict';
 
 const { spawn, spawnSync } = require('child_process');
@@ -15,8 +10,6 @@ let CLIENT_DIR = CLIENT_DIR_DEFAULT;
 const SOURCES = ['client.c', 'http.c', 'json.c', 'proxy.c'];
 const LIBS = ['-lwinhttp', '-lws2_32', '-ladvapi32', '-lole32'];
 
-/* Packaged builds read sources from app.asar, which gcc cannot write to -
-   main.js stages a writable copy and points the builder at it. */
 function setClientDir(dir) {
   if (dir && fs.existsSync(path.join(dir, 'client.c'))) CLIENT_DIR = dir;
 }
